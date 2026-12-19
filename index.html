@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Rohit Baghel, Software Engineer at AveFold. Skills and contact information.">
+  <title>Rohit Baghel · Software Engineer at AveFold</title>
+
+  <script>
+    // Set the theme before the browser parses the styles or paints the page.
+    const root = document.documentElement;
+    const systemTheme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+    let preference;
+    try {
+      preference = localStorage.getItem("theme");
+    } catch { /* Storage can be blocked in private browsing. */ }
+
+    const hasTheme = preference === "dark" || preference === "light";
+    const initialTheme = systemTheme && systemTheme.matches ? "dark" : "light";
+    root.dataset.theme = hasTheme ? preference : initialTheme;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const toggle = document.getElementById("theme-toggle");
+
+      function updateToggle() {
+        const dark = root.dataset.theme === "dark";
+        toggle.setAttribute("aria-pressed", String(dark));
+        toggle.setAttribute("aria-label", dark ? "Dark mode on" : "Dark mode off");
+        toggle.title = dark ? "Switch to light mode" : "Switch to dark mode";
+      }
+
+      function setTheme(theme) {
+        const apply = () => {
+          root.dataset.theme = theme;
+          updateToggle();
+        };
+        if (!document.startViewTransition || !window.matchMedia ||
+            !matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+          apply();
+          return;
+        }
+
+        // Measure from the card so the reveal follows the toggle at any text size.
+        const x = toggle.offsetLeft + toggle.offsetWidth / 2;
+        const y = toggle.offsetTop + toggle.offsetHeight / 2;
+        root.style.setProperty("--origin", x + "px " + y + "px");
+        document.startViewTransition(apply);
+      }
+
+      updateToggle();
+      if (!hasTheme && systemTheme) {
+        systemTheme.onchange = event => setTheme(event.matches ? "dark" : "light");
+      }
+
+      toggle.addEventListener("click", () => {
+        if (systemTheme) systemTheme.onchange = null;
+        const theme = root.dataset.theme === "dark" ? "light" : "dark";
+        setTheme(theme);
+        try {
+          localStorage.setItem("theme", theme);
+        } catch { /* The in-page switch still works without storage. */ }
+      });
+
+      const copy = document.getElementById("copy");
+      const email = document.getElementById("email");
+      const status = document.getElementById("status");
+      const label = copy.querySelector("span");
+      const defaultLabel = label.textContent;
+      copy.title = email.value;
+      email.addEventListener("focus", () => email.select());
+      let copying = false;
+      let resetTimer;
+
+      function resetCopy() {
+        copy.classList.remove("copied");
+        label.textContent = defaultLabel;
+        status.textContent = "";
+      }
+
+      copy.addEventListener("click", async () => {
+        if (copying) return;
+        copying = true;
+        const previousFocus = document.activeElement;
+        clearTimeout(resetTimer);
+        resetCopy();
+        try {
+          await navigator.clipboard.writeText(email.value);
+          email.hidden = true;
+          copy.classList.add("copied");
+          label.textContent = "Email copied!";
+          status.textContent = email.value + " copied to the clipboard.";
+          resetTimer = setTimeout(resetCopy, 2400);
+        } catch {
+          status.textContent = "Copy the email address below manually.";
+          email.hidden = false;
+          // A permission prompt may resolve after the user has moved on.
+          if (document.activeElement === previousFocus) email.focus();
+        } finally {
+          copying = false;
+        }
+      });
+    });
+  </script>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f7f7fe;
+      --glow-left: #bdb2ff77;
+      --glow-right: #ffc3ab66;
+      --glow-low: #b3dfff8a;
+      --dot: #514a9517;
+      --lift: #4235bd38;
+      --card: #fff;
+      --text: #16182b;
+      --secondary: #555b71;
+      --accent: #5146c8;
+      --border: #e2e4ef;
+      --chip: #f6f7fb;
+      --chip-text: #34384e;
+      --hover: #efeeff;
+      --action: #5446dc;
+      --action-hover: #4538c6;
+      --action-text: #fff;
+      --focus: #4033ba;
+      --shadow: 0 24px 60px -20px #25235536, 0 5px 16px -6px #29245417;
+      --react: #07799f;
+      --typescript: #3078c6;
+      --node: #338044;
+
+      /* Landscape palette */
+      --zenith: #696ae0;
+      --sky: #b099f6;
+      --dusk: #ffa8a1;
+      --horizon: #ffda98;
+      --sun: #fff6bd;
+      --cloud: #edaff0;
+      --rim: #ffd2b5;
+      --far: #ee899b;
+      --peak: #9769bd;
+      --rock: #fc96a5;
+      --snow: #ffcfb3;
+      --ridge: #6d53a5;
+      --forest: #4f408a;
+      --near: #352e6c;
+      --ink: #211f4d;
+      --water: #7b6bd4;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --page: #0d0f20;
+      --glow-left: #5149d85e;
+      --glow-right: #9c4cbc40;
+      --glow-low: #246ac347;
+      --dot: #acb1ff19;
+      --lift: #8d7cff45;
+      --card: #1a1c30;
+      --text: #f5f5ff;
+      --secondary: #bfc2d9;
+      --accent: #b0a8ff;
+      --border: #363950;
+      --chip: #25283e;
+      --chip-text: #ebecfd;
+      --hover: #323555;
+      --action: #a99dff;
+      --action-hover: #bdb4ff;
+      --action-text: #1a153c;
+      --focus: #cac3ff;
+      --shadow: 0 24px 64px -18px #03041399, 0 4px 16px #03031233;
+      --react: #62d9f9;
+      --typescript: #2c74c0;
+      --node: #84ce77;
+
+      --zenith: #141852;
+      --sky: #373794;
+      --dusk: #7360c1;
+      --horizon: #e690c4;
+      --sun: #e6f5ff;
+      --cloud: #514ca7;
+      --rim: #8a76df;
+      --far: #8453a9;
+      --peak: #453584;
+      --rock: #827aea;
+      --snow: #b1baff;
+      --ridge: #302b72;
+      --forest: #222359;
+      --near: #151642;
+      --ink: #0c0d2a;
+      --water: #403d9d;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 24px clamp(14px, 4vw, 32px);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(var(--dot) 1px, transparent 1.25px) center / 22px 22px,
+        radial-gradient(ellipse 32rem 28rem at 31% 34%, var(--glow-left), transparent),
+        radial-gradient(ellipse 30rem 25rem at 68% 28%, var(--glow-right), transparent),
+        radial-gradient(ellipse 37rem 30rem at 62% 76%, var(--glow-low), transparent),
+        var(--page);
+    }
+
+    main { width: min(100%, 460px); min-width: 0; }
+    article {
+      --inset: clamp(20px, 6.5vw, 32px);
+      position: relative;
+      background: var(--card);
+      border-radius: clamp(22px, 6vw, 28px);
+      overflow: hidden;
+      box-shadow: var(--shadow), 0 0 0 1px var(--border);
+    }
+
+    .landscape {
+      display: block;
+      width: 100%;
+      aspect-ratio: 5 / 2;
+      min-height: 132px;
+    }
+    [data-theme="light"] .night, [data-theme="dark"] .day { display: none; }
+    .profile { padding: 0 var(--inset) var(--inset); }
+    .portrait-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .avatar {
+      --size: clamp(100px, 24vw, 112px);
+      width: var(--size);
+      height: var(--size);
+      margin-top: calc(var(--size) * -.44);
+      display: block;
+      border: 5px solid var(--card);
+      border-radius: 50%;
+      background: var(--card);
+    }
+
+    button, textarea {
+      font: inherit;
+      color: inherit;
+      border: 1px solid var(--border);
+    }
+    button {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+    .theme-toggle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--chip);
+      color: var(--chip-text);
+    }
+    .icon {
+      width: 21px;
+      height: 21px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+
+    h1 {
+      margin: 16px 0 0;
+      font-size: clamp(1.75rem, 7vw, 2.125rem);
+      letter-spacing: -.028em;
+      line-height: 1.15;
+      font-weight: 700;
+    }
+    p {
+      margin: 6px 0 0;
+      color: var(--secondary);
+      font-size: clamp(1rem, 3.7vw, 1.125rem);
+      line-height: 1.5;
+    }
+    .company { font-weight: 600; color: var(--accent); }
+
+    .skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: clamp(6px, 2vw, 10px);
+      padding: 0;
+      margin: clamp(18px, 4.6vw, 22px) 0 clamp(24px, 6vw, 30px);
+      list-style: none;
+    }
+    .skills li {
+      display: flex;
+      align-items: center;
+      gap: .47em;
+      border: 1px solid var(--border);
+      padding: .56em .94em;
+      border-radius: 99px;
+      background: var(--chip);
+      color: var(--chip-text);
+      font-size: clamp(.8125rem, 3.1vw, .9rem);
+      line-height: 1.25;
+      font-weight: 540;
+      letter-spacing: -.01em;
+    }
+    .skills svg { width: 1.21em; height: 1.21em; flex: none; }
+    .copy {
+      width: 100%;
+      min-height: 50px;
+      gap: .6em;
+      padding: 12px 16px;
+      background: var(--action);
+      color: var(--action-text);
+      border: 0;
+      border-radius: 14px;
+      box-shadow: inset 0 1px 0 #ffffff26, 0 3px 6px #27245517;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .copy .icon { width: 19px; height: 19px; }
+    .copy .check, .copied .sheets { display: none; }
+    .copied .check { display: block; }
+    #status {
+      text-align: center;
+      color: var(--secondary);
+      font-size: .9rem;
+    }
+    .copy:not(.copied) + #status:not(:empty) { margin-top: 16px; }
+    .copied + #status {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    #email {
+      field-sizing: content;
+      width: 100%;
+      resize: vertical;
+      overflow-wrap: anywhere;
+      line-height: 1.4;
+      margin-top: 14px;
+      background: var(--chip);
+      text-align: center;
+      padding: 12px;
+      border-radius: 12px;
+    }
+    @media (hover: hover) {
+      .theme-toggle:hover { background: var(--hover); color: var(--accent); }
+      .copy:hover { background: var(--action-hover); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      button { transition: transform .18s ease-out, box-shadow .2s ease; }
+      .theme-toggle .icon { transition: transform .22s ease-out; }
+      button:active { transform: scale(.97); }
+
+      /* Blend the glow, but reveal foreground and background together on the card. */
+      article { view-transition-name: profile; }
+      ::view-transition-group(*) { animation-duration: .38s; }
+      ::view-transition-old(profile), ::view-transition-new(profile) {
+        animation: none;
+        mix-blend-mode: normal;
+      }
+      ::view-transition-new(profile) {
+        animation: reveal .38s cubic-bezier(.3, 0, .2, 1) both;
+      }
+    }
+    @keyframes reveal {
+      from { clip-path: circle(0 at var(--origin)); }
+      to { clip-path: circle(155% at var(--origin)); }
+    }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      button:hover:not(:active) {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px -5px var(--lift);
+      }
+      /* Keep the original hit area while the button is raised. */
+      button:hover::after {
+        content: "";
+        position: absolute;
+        inset: 0 -1px -3px;
+        border-radius: inherit;
+      }
+      .theme-toggle:hover .icon { transform: rotate(-15deg); }
+    }
+    @supports not (view-transition-name: profile) {
+      @media (prefers-reduced-motion: no-preference) {
+        body { transition: background-color .35s ease; }
+        .landscape [fill] { transition: fill .35s ease; }
+        .landscape stop { transition: stop-color .35s ease; }
+      }
+    }
+    @media (max-width: 420px) {
+      article { --inset: clamp(16px, 10vw - 16px, 24px); }
+      .skills { gap: 6px; }
+      .skills li {
+        padding-inline: clamp(6px, 7vw - 16px, 12px);
+        gap: .34em;
+        font-size: clamp(.75rem, 3.6vw, .8125rem);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article aria-labelledby="name">
+      <svg class="landscape" viewBox="0 0 240 96" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1">
+            <stop stop-color="var(--zenith)"/>
+            <stop offset=".29" stop-color="var(--sky)"/>
+            <stop offset=".54" stop-color="var(--dusk)"/>
+            <stop offset=".72" stop-color="var(--horizon)"/>
+          </linearGradient>
+          <radialGradient id="halo">
+            <stop stop-color="var(--sun)" stop-opacity=".78"/>
+            <stop offset="1" stop-color="var(--sun)" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="lake" x2="0" y2="1">
+            <stop stop-color="var(--horizon)"/>
+            <stop offset=".32" stop-color="var(--dusk)"/>
+            <stop offset="1" stop-color="var(--water)"/>
+          </linearGradient>
+          <path id="pine" d="M0 0v3h-1v2h-1v1h1v2h-1v1h-1v2h2v1h-1v1h-2v2h2v1h-1v1h-1v1h-1v2h3v1h-2v1h-2v2h5v4h3v-4h5v-2H5v-1H3v-2h2v-1H4v-1H3v-2h1v-1H3v-1H2v-2h1v-1h1V9H2V7H1V6h1V4H1V0z"/>
+          <g id="grove">
+            <use href="#pine" transform="translate(1 5) scale(.78)"/>
+            <use href="#pine" x="7"/>
+            <use href="#pine" transform="translate(11 8) scale(.68)"/>
+            <use href="#pine" transform="translate(17 3) scale(.85)"/>
+            <use href="#pine" transform="translate(22 6) scale(.74)"/>
+          </g>
+          <path id="star" d="M0 -2h1v2h2v1H1v2H0V1h-2V0h2z"/>
+          <path id="orb" d="M141 25h10v1h3v2h2v2h2v2h2v3h1v10h-1v3h-2v2h-2v2h-2v2h-3v1h-10v-1h-3v-2h-2v-2h-2v-2h-2v-3h-1V35h1v-3h2v-2h2v-2h2v-2h3z"/>
+        </defs>
+
+        <!-- Sky, stars and sunset -->
+        <path fill="url(#sky)" d="M0 0h240v96H0z"/>
+        <circle fill="url(#halo)" cx="146" cy="40" r="55"/>
+        <g fill="#fff" opacity=".9">
+          <use href="#star" x="40" y="16"/>
+          <use href="#star" x="109" y="23"/>
+          <use href="#star" x="175" y="12"/>
+          <path d="M17 7h1v1h-1zM30 21h1v1h-1zM55 12h1v1h-1zM74 18h1v1h-1zM83 7h1v1h-1zM103 9h1v1h-1zM119 17h1v1h-1zM143 10h1v1h-1zM168 22h1v1h-1zM187 8h1v1h-1zM216 11h1v1h-1z"/>
+          <g class="night">
+            <use href="#star" x="72" y="9"/>
+            <use href="#star" x="126" y="31"/>
+            <use href="#star" x="204" y="22"/>
+            <path d="M9 15h1v1H9zM22 22h1v1h-1zM31 8h1v1h-1zM46 5h1v1h-1zM52 23h1v1h-1zM63 16h1v1h-1zM80 30h1v1h-1zM91 23h1v1h-1zM99 15h1v1h-1zM112 32h1v1h-1zM123 6h1v1h-1zM132 12h1v1h-1zM143 20h1v1h-1zM155 5h1v1h-1zM160 18h1v1h-1zM166 34h1v1h-1zM189 17h1v1h-1zM200 8h1v1h-1zM223 20h1v1h-1zM234 6h1v1h-1z"/>
+          </g>
+        </g>
+        <use href="#orb" fill="var(--sun)"/>
+        <path class="night" fill="#a8c8fd" opacity=".46" d="M139 29h4v3h-4zM135 35h3v2h-3zM155 38h4v3h-4zM139 45h2v2h3v3h-5v-2h-2v-5h2zM150 49h3v2h-3z"/>
+
+        <!-- Light along the edges of the clouds -->
+        <path fill="var(--cloud)" d="M0 12h8v2h4v3h2v2h10v2h4v3h9v2h10v2H0zM0 33h13v2h7v2h12v1H0zM240 9h-9v2h-6v3h-3v3h-8v2h-4v3h-2v2h-12v2h-5v2h-10v2h59zM69 24h8v-2h8v2h5v2h6v1H69z"/>
+        <path fill="var(--rim)" d="M0 25h10v1h12v-1h6v1h9v1h12v1H0zM19 30h15v1H19zM45 30h9v1h-9zM71 26h10v-1h6v1h12v1H71zM88 29h7v1h-7zM240 25h-8v1h-14v2h-10v-1h-11v1h-11v1h-9v1h63zM166 32h19v1h-19zM191 32h6v1h-6zM211 35h18v1h-18z"/>
+        <path fill="var(--horizon)" opacity=".8" d="M6 42h42v1H6zM85 40h6v-2h10v1h5v2h14v1H85zM115 45h11v-1h11v1h4v1h-26zM151 42h16v-2h6v-1h7v3h17v1h-46zM123 49h9v1h-9zM159 46h9v1h-9z"/>
+        <path class="day" fill="#594887" d="M85 31h3v1h2v1h1v-2h2v-1h2v1h-2v2h-1v1h-3v-1h-1v-1h-3zM99 35h2v1h2v-1h2v-1h1v2h-2v1h-3v-1h-2zM79 37h2v1h2v-1h2v1h-1v1h-3v-1h-2z"/>
+
+        <!-- Distant ridge and sunlit alpine peaks -->
+        <path fill="var(--far)" d="M61 56V40h15v3h6v-2h5v3h4v4h6v3h8v-2h3v-2h4v-1h2v2h3v2h3v2h3v2h4v2h9v-1h4v-2h5v-2h4v-1h3v-2h2v-1h3v2h3v2h3v3h8v-4h4v-4h7v-2h10v27H61z"/>
+        <path fill="var(--peak)" d="M0 37h13v3h6v4h6v4h5v-3h3v-3h4v-2h3v-2h3v2h3v1h4v-3h3v-3h3v-3h3v-2h2v-2h4v3h2v2h3v3h3v3h3v2h4v3h3v2h4v3h4v2h4v2h5v2h4v-2h5v-2h4v2h3v2h5v2h3v2h4v2h5v2h7v3h10v-3h6v-2h6v-2h4v-3h5v-3h4v-3h4v-3h4v-3h3v-3h3v-2h3v-3h4v3h3v3h3v3h3v2h4v-3h4v-4h4v-3h4v-3h3v-3h4v2h3v4h3v4h4v2h8v31H0z"/>
+        <path fill="var(--rock)" d="M41 39h2v1h3v1h5v5h-3v-2h-4v-2h-2zM63 28h2v3h2v2h3v3h3v3h3v2h4v3h3v2h4v3h4v2h4v2h5v2h-7v-1h-5v-2h-4v-2h-5v-3h-3v-2h-3v-2h-2v-3h-2v-2h-2v5h-2v-3h-2v-3h-3v3h-3v3h-4v3h-4v-1h2v-3h3v-3h3v-3h3v-3h2zM67 46h2v2h4v3h4v2h-5v-2h-3v-2h-2zM109 52h4v1h3v2h5v2h-2v1h-4v-2h-3v-2h-3zM177 52v-2h2v-3h4v-3h3v-3h3v-2h3v-3h4v3h-2v4h-3v3h-2v4h-2v-3h-2v3h-3v2h-3v2h-5v-2zM214 43h-1v-3h4v-3h4v-3h3v-3h4v2h-2v4h-2v2h-3v4h-2v-2h-2v2z"/>
+        <path fill="var(--snow)" d="M63 28h2v3h2v2h3v3h3v3h-3v-2h-2v-2h-3v-2h-2v-1h-2v2h-3v-1h1v-3h2v-2zM192 36h4v3h2v2h-3v-2h-3v2h-3v-2h3zM224 31h4v2h-3v2h-3v-1h2z"/>
+
+        <!-- Forested foothills -->
+        <path fill="var(--ridge)" d="M0 38h16v5h6v3h5v3h6v2h7v3h6v2h5v-2h5v-2h6v-2h5v2h5v2h4v2h7v2h9v2h5v-1h6v2h7v2h8v2h9v2h12v2h19v-2h6v-2h9v-3h8v-2h7v-3h5v-4h6v-3h8v-3h7v-2h7v-5h7v-3h14v37H0z"/>
+        <g fill="var(--forest)">
+          <use href="#grove" transform="translate(6 22) scale(1.5)"/>
+          <use href="#grove" transform="translate(38 43) scale(.75)"/>
+          <use href="#grove" transform="translate(55 50) scale(.64)"/>
+          <use href="#grove" transform="translate(69 54) scale(.56)"/>
+          <use href="#grove" transform="translate(80 59) scale(.37)"/>
+          <use href="#grove" transform="translate(89 62) scale(.31)"/>
+          <use href="#grove" transform="translate(96 63) scale(.27)"/>
+          <use href="#grove" transform="translate(101 65) scale(.2)"/>
+          <use href="#grove" transform="translate(174 61) scale(.35)"/>
+          <use href="#grove" transform="translate(181 57) scale(.5)"/>
+          <use href="#grove" transform="translate(191 52) scale(.66)"/>
+          <use href="#grove" transform="translate(205 47) scale(.86)"/>
+          <use href="#grove" transform="translate(220 29) scale(1.5)"/>
+          <path d="M0 41h23v12h17v5h13v3h12v2h10v2h8v2h10v1h8v1h9v1h9v2h38v-1h12v-1h6v-2h9v-3h11v-4h18v-6h27v20H0z"/>
+        </g>
+
+        <!-- Lake and reflections -->
+        <path fill="url(#lake)" d="M0 71h240v25H0z"/>
+        <path fill="var(--water)" opacity=".66" d="M0 71h120v1h-12v1H90v1h12v1h10v1H81v2h12v1h11v1h-7v1h17v1H93v1H0zM240 71h-75v1h17v1h-9v1h16v2h-9v1h-16v1h18v1h12v7h46z"/>
+        <path fill="var(--horizon)" d="M118 72h42v1h-42zM112 75h24v1h-24zM149 76h25v1h-25zM121 78h21v1h-21zM128 81h36v1h-36zM108 85h44v1h-44zM146 87h27v1h-27zM124 90h34v1h-34zM130 94h10v1h-10z"/>
+        <path fill="var(--sun)" d="M136 71h21v1h-21zM130 73h23v1h-23zM141 74h21v1h-21zM137 76h16v1h-16zM133 78h23v1h-23zM143 79h18v1h-18zM139 81h12v1h-12zM131 83h16v1h-16zM151 83h6v1h-6zM143 86h12v1h-12zM127 88h7v1h-7zM139 90h10v1h-10zM149 93h6v1h-6z"/>
+        <path fill="var(--peak)" opacity=".7" d="M92 87h30v1H92zM115 89h12v1h-12zM162 83h24v1h-24zM169 90h23v1h-23zM104 92h24v1h-24zM135 95h14v1h-14zM157 92h18v1h-18z"/>
+
+        <!-- Near shore and cabin -->
+        <g fill="var(--near)">
+          <use href="#grove" transform="translate(10 32) scale(1.64)"/>
+          <use href="#grove" transform="translate(42 47) scale(1.15)"/>
+          <use href="#grove" transform="translate(67 61) scale(.65)"/>
+          <use href="#grove" transform="translate(190 53) scale(.81)"/>
+          <use href="#grove" transform="translate(207 36) scale(1.4)"/>
+          <path d="M0 61h46v8h17v3h15v2h7v1h11v2h12v1H92v2H0zM240 65h-31v3h-10v2h-11v2h-4v1h-6v2h-5v1h-4v1h71z"/>
+        </g>
+        <g fill="var(--ink)">
+          <path d="M180 68h3v-2h2v-2h2v-2h2v-2h5v1h7v-4h3v6h2v3h2v3h-2v6h-24v-6h-2z"/>
+          <path fill="#ae5460" d="M190 61h11v2h3v2h1v2h-8v-1h-2v-2h-2v-2h-3z"/>
+          <path fill="#ff995f" d="M181 68h2v-2h2v-2h2v-2h2v-2h3v1h-2v2h-2v2h-2v2h-2v1zM193 63h1v1h-1z"/>
+          <path fill="#78404d" d="M184 68h2v-2h2v-2h3v2h2v2h2v6h-11zM197 69h8v4h-8z"/>
+          <path fill="#ffdc86" d="M189 66h2v2h-2zM186 70h2v3h-2zM191 70h2v3h-2zM198 70h2v2h-2zM202 70h2v2h-2z"/>
+          <path d="M0 69h30v7h27v3h14v2h12v2h14v1h12v2h-8v1h-9v1h-9v2h-7v1h11v2h7v1h7v2H0zM240 63h-16v7h-13v4h-29v1h-5v2h-8v1h-4v1h24v2h9v2h-6v1h-10v2h14v2h-7v3h-6v1h-7v2h-8v2h72z"/>
+          <use href="#pine" transform="translate(4 8) scale(2.8)"/>
+          <use href="#pine" transform="translate(23 34) scale(1.9)"/>
+          <use href="#pine" transform="translate(214 42) scale(1.6)"/>
+          <use href="#pine" transform="translate(231 16) scale(2.7)"/>
+          <use href="#pine" transform="translate(239 35) scale(2.2)"/>
+        </g>
+        <path fill="var(--forest)" d="M184 80h18v1h-18zM206 82h12v1h-12zM193 85h17v1h-17zM171 87h14v1h-14zM198 89h20v1h-20zM176 94h14v1h-14zM81 89h17v1H81zM101 94h11v1h-11z"/>
+        <path fill="#ffb577" d="M186 80h3v1h-3zM190 82h2v1h-2zM195 85h5v1h-5zM186 88h3v1h-3z"/>
+      </svg>
+      <div class="profile">
+        <header>
+          <div class="portrait-row">
+            <svg class="avatar" viewBox="0 0 40 40" shape-rendering="crispEdges" role="img" aria-label="Pixel art portrait of Rohit">
+              <path fill="#c9c5ff" d="M0 0h40v40H0z"/>
+              <path fill="#aaa4f4" d="M0 26h4v-2h2v-2h7v-1h27v19H0z"/>
+              <!-- Hoodie and neck -->
+              <path fill="#161531" d="M2 40v-5h2v-2h2v-1h2v-3h2v-1h3v-4h12v4h4v1h2v3h2v1h2v2h2v5z"/>
+              <path fill="#4d48c5" d="M3 40v-4h2v-2h3v-1h3v-1H9v-2h2v-1h4v3h4v2h6v-5h3v1h2v2h-2v2h-2v2h3v4z"/>
+              <path fill="#343281" d="M28 40v-5h2v-2h2v1h2v1h1v2h1v3zM7 40v-2h1v-2h1v4zM12 31h4v2h2v1h3v1h-4v-1h-2v-1h-3z"/>
+              <path fill="#9388ff" d="M4 37v-2h2v-1h3v1H7v1H5v1zM10 31v-1h4v1zM11 35h2v1h3v1h-4v-1h-1z"/>
+              <path fill="#17162f" d="M13 27h13v5h2v1h-2v2h-1v2h-2v3h-2v-3h-2v-2h-2v-2h-2v-1h-2z"/>
+              <path fill="#b56349" d="M15 26h9v8h-2v1h-2v-1h-2v-2h-2v-1h-1z"/>
+              <path fill="#764038" d="M16 28h8v6h-3v-1h-2v-2h-2v-1h-1z"/>
+              <path fill="#e1defe" d="M16 37h1v3h-1zM26 37h1v3h-1z"/>
+              <!-- Hair and face -->
+              <path fill="#17152b" d="M7 12H5v-2h2V8h2V6h4V4h3V3h5V2h4v2h4v1h2v2h2v3h1v6h-1v5h-1v5h-1v2h-2v2h-2v1H17v-1h-2v-2h-2v-2h-2v-1H9v-2H7v-5H6v-4H5v-1h2z"/>
+              <path fill="#342944" d="M7 11V9h4V7h3V5h4V4h4v1h5v1h3v2h-3V7h-7v1h-4v2h-3v1h-3v3H8v-3zM7 15h2v-1h3v1h-2v3H8v-1H7zM15 11h2v-1h4V9h3v2h-3v1h-6zM30 10h2v3h-1v-2h-1z"/>
+              <path fill="#514164" d="M11 8h3V7h2V6h4v1h-3v1h-3v1h-3zM8 10h2v1H8zM24 5h2v1h-2z"/>
+              <path fill="#c27350" d="M8 19h3v1h2v-5h3v-1h6v-1h3v-2h2v2h3v1h1v11h-1v2h-2v2H18v-1h-2v-2h-2v-3h-2v1h-2v-1H9v-1H8z"/>
+              <path fill="#f1a468" d="M14 17h2v-2h6v-1h4v-2h1v2h3v1h1v9h-2v2h-2v2h-7v-1h-3v-2h-2v-3h-1zM9 19h2v1h1v1h-2v-1H9z"/>
+              <path fill="#ffbe80" d="M17 16h5v-1h4v-1h1v1h2v2H17zM17 22h6v2h-2v1h-3v-1h-1zM26 22h4v2h-4z"/>
+              <path fill="#814335" d="M10 21h1v1h-1zM24 21h1v2h1v1h-3v-1h1zM15 17h7v1h-7zM26 17h5v1h-5z"/>
+              <!-- Glasses -->
+              <path fill="#ffe0ab" d="M15 19h7v3h-7zM26 19h5v3h-5z"/>
+              <path fill="#1b162b" d="M11 18h12v1h2v-1h8v4h-1v1h-6v-1h-1v-2h-2v2h-1v1h-7v-1h-1v-2h-3zM15 19v3h7v-3zM26 19v3h5v-3z" fill-rule="evenodd"/>
+              <path fill="#1b162b" d="M18 19h2v3h-2zM28 19h2v3h-2zM16 16h5v1h-5zM27 16h4v1h-4z"/>
+              <path fill="white" d="M16 19h2v1h-2zM26 19h1v1h-1z"/>
+              <!-- Beard and smile -->
+              <path fill="#352133" d="M13 22h1v2h2v2h2v1h2v-1h2v-1h5v1h1v1h1v-2h2v2h-1v1h-1v1h-2v1H17v-1h-2v-2h-1v-1h-1z"/>
+              <path fill="#e89161" d="M20 26h2v1h5v-1h1v2h-1v1h-5v-1h-1v-1h-1z"/>
+              <path fill="#fff3df" d="M21 26h1v1h5v-1h1v1h-1v1h-5v-1h-1z"/>
+            </svg>
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Dark mode off" aria-pressed="false">
+              <svg class="icon day" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.9 13.35A9 9 0 1 1 10.65 3.1a7.6 7.6 0 0 0 10.25 10.25Z"/>
+                <path d="M17.5 3.5v5m-2.5-2.5h5"/>
+              </svg>
+              <svg class="icon night" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.4"/>
+                <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19m0-14-1.4 1.4M6.4 17.6 5 19"/>
+              </svg>
+            </button>
+          </div>
+          <h1 id="name">Rohit Baghel</h1>
+          <p>Software Engineer at <span class="company">AveFold</span></p>
+        </header>
+
+        <ul class="skills" aria-label="Technical skills" role="list">
+          <li>
+            <svg viewBox="-12 -12 24 24" fill="none" stroke="var(--react)" stroke-width="1.5" aria-hidden="true">
+              <circle r="2.1" fill="var(--react)" stroke="none"/>
+              <ellipse rx="11" ry="4.3"/>
+              <ellipse rx="11" ry="4.3" transform="rotate(60)"/>
+              <ellipse rx="11" ry="4.3" transform="rotate(120)"/>
+            </svg>
+            React
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect width="24" height="24" rx="3.5" fill="var(--typescript)"/>
+              <path fill="#fff" d="M3 10h10v2H9.2v9H6.8v-9H3zM21 10.6v2.3a5 5 0 0 0-2.9-1c-1 0-1.7.4-1.7 1.1 0 1.9 5.1 1.4 5.1 4.9 0 2.3-1.8 3.4-4.3 3.4-1.4 0-2.5-.3-3.3-.7v-2.4c1 .7 2.1 1.1 3.2 1.1 1.2 0 1.9-.4 1.9-1.1 0-1.8-5.1-1.6-5.1-5 0-2.1 1.7-3.4 4.2-3.4 1.2 0 2.1.3 2.9.8Z"/>
+            </svg>
+            TypeScript
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--node)" stroke-linejoin="round" stroke-width="2" aria-hidden="true">
+              <path d="M12 1.6 21 6.8v10.4l-9 5.2-9-5.2V6.8z"/>
+              <path stroke-width="1.75" d="M9.2 8.3v6.9c0 1.9-1.1 2.7-3.4 1.4M17.9 10.6c-.1-2.5-6-2.5-6 0 0 2.4 6.2.6 6.2 3.3 0 2.8-6.4 2.7-6.5-.2"/>
+            </svg>
+            Node.js
+          </li>
+        </ul>
+
+        <button id="copy" class="copy" type="button">
+          <svg class="icon sheets" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="8.5" y="8.5" width="12.5" height="12.5" rx="2.5"/>
+            <path d="M15 5.5A2.5 2.5 0 0 0 12.5 3h-7A2.5 2.5 0 0 0 3 5.5v7A2.5 2.5 0 0 0 5.5 15"/>
+          </svg>
+          <svg class="icon check" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m4 12 5 5L20 6"/>
+          </svg>
+          <span>Copy email</span>
+        </button>
+        <div id="status" role="status" aria-live="polite" aria-atomic="true"></div>
+        <textarea id="email" rows="2" aria-label="Email address" aria-describedby="status" readonly hidden>rohit@rohitbaghel.in</textarea>
+      </div>
+    </article>
+  </main>
+</body>
+</html>
